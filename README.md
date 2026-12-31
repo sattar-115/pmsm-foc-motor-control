@@ -117,3 +117,5 @@ Feedforward decoupling terms were added to cancel cross-coupling and back-EMF di
 With $i_d^* = 0\text{ A}$ and a step command to $i_q^* = 5\text{ A}$ at $t = 2\text{ ms}$:
 * $i_q$ responds rapidly (rising to ~4.95 A in under 1 ms with minimal overshoot) and closely tracks the 5 A reference as the motor accelerates.
 * $i_d$ remains cleanly regulated at 0 A throughout the transient.
+
+![Closed-Loop dq Current Step Response](step_response.png)
