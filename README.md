@@ -86,3 +86,34 @@ Applying a constant $q$-axis voltage builds up $i_q$, producing electromagnetic 
    ```bash
    python motor_model.py
    ```
+
+
+
+## Week 2: Coordinate Transforms & Current Control
+
+### Overview
+In Week 2, I implemented the core coordinate transformations required for Field-Oriented Control (FOC) and built a closed-loop PI current controller in the rotating *dq* reference frame.
+
+### Files Added
+* `transforms.py` – Contains the amplitude-invariant Clarke transform (`clarke`), Park transform (`park`), and inverse Park transform (`inv_park`).
+* `simulation.py` – Connects `transforms.py` with the Week 1 `motor_model.py` dynamics inside a time-stepping loop with PI current controllers and feedforward decoupling.
+* `step_response.png` – Plot of the closed-loop *dq* current step response.
+
+### Coordinate Transforms
+* **Clarke Transform (`clarke`):** Converts 3-phase stationary currents ($i_a, i_b, i_c$) into 2-phase orthogonal stationary currents ($i_\alpha, i_\beta$).
+* **Park Transform (`park`):** Rotates ($i_\alpha, i_\beta$) into the rotor's synchronous reference frame ($i_d, i_q$) using the electrical angle $\theta_e$, turning balanced AC waveforms into DC quantities.
+* **Inverse Park Transform (`inv_park`):** Converts the controller's voltage commands ($v_d, v_q$) back into the stationary frame ($v_\alpha, v_\beta$).
+
+### PI Current Controller & Decoupling
+The *d*-axis and *q*-axis PI gains were tuned using the bandwidth (pole-placement) method with a target current-loop bandwidth of $\omega_c = 2\pi \cdot 1000\text{ rad/s}$:
+* $K_{p,d} = \omega_c L_d$, $\quad K_{i,d} = \omega_c R_s$
+* $K_{p,q} = \omega_c L_q$, $\quad K_{i,q} = \omega_c R_s$
+
+Feedforward decoupling terms were added to cancel cross-coupling and back-EMF disturbances:
+* $v_d = v_{d,\text{PI}} - \omega_e L_q i_q$
+* $v_q = v_{q,\text{PI}} + \omega_e (L_d i_d + \lambda_m)$
+
+### Results (`step_response.png`)
+With $i_d^* = 0\text{ A}$ and a step command to $i_q^* = 5\text{ A}$ at $t = 2\text{ ms}$:
+* $i_q$ responds rapidly (rising to ~4.95 A in under 1 ms with minimal overshoot) and closely tracks the 5 A reference as the motor accelerates.
+* $i_d$ remains cleanly regulated at 0 A throughout the transient.
